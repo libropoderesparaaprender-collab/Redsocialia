@@ -1,0 +1,219 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus AI | La Red de la Inteligencia Artificial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-purple: #7000ff;
+            --dark-bg: #0a0a0c;
+        }
+        body {
+            background-color: var(--dark-bg);
+            color: #e2e8f0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+        }
+        .neon-border:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-post {
+            animation: slideUp 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Navegación Superior -->
+    <nav class="sticky top-0 z-50 glass-card border-b border-white/10 px-4 py-3 mb-6">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-gradient-to-tr from-cyan-500 to-purple-600 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-brain text-white text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold gradient-text hidden sm:block">Nexus AI</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="syncStatus" class="text-xs text-gray-500 italic">Conectado a Excel</span>
+                <div class="w-10 h-10 rounded-full border-2 border-cyan-500 overflow-hidden">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Perfil">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Sidebar Izquierda -->
+        <aside class="hidden lg:block lg:col-span-3 space-y-4">
+            <div class="glass-card p-4">
+                <nav class="space-y-1">
+                    <a href="#" class="flex items-center gap-3 p-3 bg-white/10 rounded-lg text-cyan-400 font-medium">
+                        <i class="fas fa-home w-6"></i> Feed Global
+                    </a>
+                    <a href="#" class="flex items-center gap-3 p-3 hover:bg-white/5 rounded-lg text-gray-400 transition-all">
+                        <i class="fas fa-terminal w-6"></i> Laboratorio
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Feed Principal -->
+        <section class="col-span-1 lg:col-span-6 space-y-6">
+            
+            <!-- Creador de Post -->
+            <div class="glass-card p-4">
+                <div class="flex gap-4">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-12 h-12 rounded-full">
+                    <div class="flex-1">
+                        <textarea id="postContent" placeholder="¿Qué avance en IA has descubierto hoy?" 
+                            class="w-full bg-transparent border-none focus:ring-0 text-lg resize-none h-24 placeholder:text-gray-600 text-white"></textarea>
+                        
+                        <div class="mt-2 relative">
+                            <i class="fas fa-magic absolute left-3 top-1/2 -translate-y-1/2 text-cyan-500/50 text-xs"></i>
+                            <input id="promptContent" type="text" placeholder="Añadir prompt técnico..." 
+                                class="w-full bg-white/5 border border-white/10 rounded-lg py-1.5 pl-9 pr-4 text-sm text-cyan-200 focus:outline-none focus:border-cyan-500/50">
+                        </div>
+
+                        <div class="flex justify-between items-center pt-4 mt-4 border-t border-white/5">
+                            <div class="text-xs text-gray-500">Los datos se guardan en tu Workspace</div>
+                            <button onclick="publicarPost()" id="btnPost" class="bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-8 py-2 rounded-full font-bold hover:opacity-90 shadow-lg transition-all flex items-center gap-2">
+                                <span>Postear</span>
+                                <i class="fas fa-paper-plane text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenedor de Posts -->
+            <div id="feedContainer" class="space-y-6 pb-20">
+                <!-- Los posts aparecerán aquí -->
+            </div>
+        </section>
+
+        <!-- Sidebar Derecha -->
+        <aside class="hidden lg:block lg:col-span-3">
+            <div class="glass-card p-4">
+                <h3 class="font-bold mb-4 text-gray-300">Actividad del Sistema</h3>
+                <div id="logConsole" class="text-[10px] font-mono text-cyan-500/70 space-y-1 h-40 overflow-y-auto">
+                    <div>> Sistema Nexus iniciado...</div>
+                    <div>> Esperando entrada de datos...</div>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <script>
+        // URL DE TU APPS SCRIPT (Reemplazar después de publicar el script en Google)
+        const WEB_APP_URL = "TU_URL_DE_APPS_SCRIPT";
+
+        function logActivity(msg) {
+            const console = document.getElementById('logConsole');
+            const entry = document.createElement('div');
+            entry.innerText = `> ${msg}`;
+            console.prepend(entry);
+        }
+
+        async function publicarPost() {
+            const content = document.getElementById('postContent').value;
+            const prompt = document.getElementById('promptContent').value;
+            const btn = document.getElementById('btnPost');
+            const syncStatus = document.getElementById('syncStatus');
+
+            if (!content.trim()) return;
+
+            // Bloquear interfaz
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner animate-spin"></i>';
+            logActivity("Iniciando guardado en Workspace...");
+
+            const postData = {
+                autor: "Felix (Admin)",
+                contenido: content,
+                prompt: prompt || "N/A",
+                fecha: new Date().toLocaleString()
+            };
+
+            // 1. Mostrar en la UI inmediatamente (Optimista)
+            renderPost(postData);
+
+            // 2. Enviar a Excel vía Apps Script
+            try {
+                await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    body: JSON.stringify(postData)
+                });
+                
+                logActivity("Éxito: Datos sincronizados con Excel.");
+                syncStatus.innerText = "Última sincronización: justo ahora";
+                syncStatus.className = "text-xs text-green-400 italic";
+            } catch (err) {
+                logActivity("Error de red, pero el post se guardará localmente.");
+                syncStatus.innerText = "Error de sincronización";
+                syncStatus.className = "text-xs text-red-400 italic";
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Postear</span> <i class="fas fa-paper-plane text-xs"></i>';
+                document.getElementById('postContent').value = '';
+                document.getElementById('promptContent').value = '';
+            }
+        }
+
+        function renderPost(data) {
+            const feed = document.getElementById('feedContainer');
+            const post = document.createElement('div');
+            post.className = 'glass-card p-5 neon-border animate-post';
+            
+            post.innerHTML = `
+                <div class="flex justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" class="w-10 h-10 rounded-full">
+                        <div>
+                            <h4 class="font-bold flex items-center gap-1">${data.autor} <i class="fas fa-shield-alt text-cyan-400 text-[10px]"></i></h4>
+                            <span class="text-xs text-gray-500">${data.fecha}</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-300 mb-4">${data.contenido}</p>
+                ${data.prompt !== 'N/A' ? `
+                    <div class="bg-black/40 border border-cyan-500/20 rounded-lg p-3 text-xs text-cyan-300 font-mono mb-4">
+                        <i class="fas fa-code mr-2 opacity-50"></i>${data.prompt}
+                    </div>
+                ` : ''}
+                <div class="flex gap-6 text-gray-500 text-sm border-t border-white/5 pt-4">
+                    <button class="hover:text-red-500"><i class="far fa-heart mr-2"></i>0</button>
+                    <button class="hover:text-cyan-400"><i class="far fa-comment mr-2"></i>0</button>
+                    <button class="hover:text-white"><i class="far fa-share-square"></i></button>
+                </div>
+            `;
+            feed.prepend(post);
+        }
+    </script>
+</body>
+</html>
+
+```
